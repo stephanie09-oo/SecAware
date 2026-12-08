@@ -14,6 +14,7 @@ class AuthInterceptor extends Interceptor {
     EndPoints.login,
     EndPoints.signup,
     EndPoints.forgotPassword,
+    EndPoints.verifyResetCode,
     EndPoints.resetPassword,
   };
 

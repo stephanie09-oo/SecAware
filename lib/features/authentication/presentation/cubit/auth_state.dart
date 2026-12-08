@@ -1,8 +1,11 @@
 
+import '../../data/models/reset_code_response_model.dart';
+
 enum AuthOperation {
   login,
   signup,
   forgotPassword,
+  verifyResetCode,
   resetPassword,
   changePassword,
   logout,
@@ -48,4 +51,11 @@ class AuthUserLoaded extends AuthState {
   final dynamic user;
 
   AuthUserLoaded(this.user);
+}
+
+class AuthResetCodeVerified extends AuthSuccess {
+  final ResetCodeResponseModel response;
+
+  AuthResetCodeVerified(this.response)
+      : super(AuthOperation.verifyResetCode);
 }

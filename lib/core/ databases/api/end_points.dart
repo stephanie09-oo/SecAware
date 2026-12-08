@@ -16,6 +16,9 @@ class EndPoints {
   static const String forgotPassword =
       '/api/auth/forgot-password';
 
+  static const String verifyResetCode =
+      '/api/auth/forgot-password/verify';
+
   static const String resetPassword =
       '/api/auth/reset-password';
 

@@ -102,6 +102,38 @@ class AuthCubit extends Cubit<AuthState> {
     );
   }
 
+  // ================= VERIFY RESET CODE =================
+
+  Future<void> verifyResetCode({
+    required String email,
+    required String code,
+  }) async {
+    if (_isBusy || isClosed) return;
+
+    _isBusy = true;
+
+    emit(AuthLoading(AuthOperation.verifyResetCode));
+
+    try {
+      final response = await authRepository.verifyResetCode(
+        email: email,
+        code: code,
+      );
+
+      _safeEmit(AuthResetCodeVerified(response));
+    } catch (error) {
+      _safeEmit(
+        AuthError(
+          _getErrorMessage(error),
+          AuthOperation.verifyResetCode,
+        ),
+      );
+    } finally {
+      _isBusy = false;
+    }
+  }
+
+
   // ================= RESET PASSWORD =================
 
   Future<void> resetPassword({

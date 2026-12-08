@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -36,6 +35,8 @@ class _ResetPasswordScreenState
     super.dispose();
   }
 
+  // ================= RESET PASSWORD =================
+
   Future<void> resetPassword() async {
     if (isLoading) return;
 
@@ -43,7 +44,7 @@ class _ResetPasswordScreenState
     final confirmPassword = confirmPasswordController.text;
 
     if (widget.token.trim().isEmpty) {
-      showMessage('Invalid password reset link');
+      showMessage('Invalid password reset token');
       return;
     }
 
@@ -76,7 +77,11 @@ class _ResetPasswordScreenState
 
       final state = cubit.state;
 
-      if (state is AuthSuccess) {
+      if (state is AuthSuccess &&
+          state.operation == AuthOperation.resetPassword) {
+        passwordController.clear();
+        confirmPasswordController.clear();
+
         showMessage('Password updated successfully');
 
         Navigator.pushNamedAndRemoveUntil(
@@ -84,7 +89,8 @@ class _ResetPasswordScreenState
           '/login',
               (route) => false,
         );
-      } else if (state is AuthError) {
+      } else if (state is AuthError &&
+          state.operation == AuthOperation.resetPassword) {
         showMessage(state.message);
       }
     } finally {
@@ -94,11 +100,15 @@ class _ResetPasswordScreenState
     }
   }
 
+  // ================= SHOW MESSAGE =================
+
   void showMessage(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(message)),
     );
   }
+
+  // ================= UI =================
 
   @override
   Widget build(BuildContext context) {
@@ -134,12 +144,16 @@ class _ResetPasswordScreenState
                       crossAxisAlignment:
                       CrossAxisAlignment.stretch,
                       children: [
+                        // Lock icon
                         Icon(
                           Icons.lock_reset,
                           color: AppColors.cyan,
                           size: isCompactHeight ? 38 : 44,
                         ),
+
                         const SizedBox(height: 14),
+
+                        // Title
                         const Text(
                           'Reset Password',
                           textAlign: TextAlign.center,
@@ -149,7 +163,10 @@ class _ResetPasswordScreenState
                             fontWeight: FontWeight.bold,
                           ),
                         ),
+
                         const SizedBox(height: 7),
+
+                        // Description
                         const Text(
                           'Create a new password for your account.',
                           textAlign: TextAlign.center,
@@ -159,14 +176,16 @@ class _ResetPasswordScreenState
                             height: 1.5,
                           ),
                         ),
+
                         const SizedBox(height: 20),
 
+                        // Invalid token message
                         if (widget.token.trim().isEmpty)
                           const Padding(
                             padding: EdgeInsets.only(bottom: 16),
                             child: Text(
-                              'Invalid password reset link. '
-                                  'Please request a new link.',
+                              'Invalid password reset request. '
+                                  'Please request a new code.',
                               textAlign: TextAlign.center,
                               style: TextStyle(
                                 color: Colors.redAccent,
@@ -175,7 +194,9 @@ class _ResetPasswordScreenState
                             ),
                           ),
 
+                        // New password
                         buildLabel('NEW PASSWORD'),
+
                         const SizedBox(height: 5),
 
                         buildPasswordField(
@@ -191,7 +212,9 @@ class _ResetPasswordScreenState
 
                         const SizedBox(height: 12),
 
+                        // Confirm password
                         buildLabel('CONFIRM PASSWORD'),
+
                         const SizedBox(height: 5),
 
                         buildPasswordField(
@@ -208,6 +231,7 @@ class _ResetPasswordScreenState
 
                         const SizedBox(height: 16),
 
+                        // Update password button
                         SizedBox(
                           height: 42,
                           child: ElevatedButton(
@@ -257,6 +281,7 @@ class _ResetPasswordScreenState
 
                         const SizedBox(height: 8),
 
+                        // Back to login
                         TextButton(
                           onPressed: isLoading
                               ? null
@@ -287,6 +312,8 @@ class _ResetPasswordScreenState
     );
   }
 
+  // ================= LABEL =================
+
   Widget buildLabel(String title) {
     return Text(
       title,
@@ -297,6 +324,8 @@ class _ResetPasswordScreenState
       ),
     );
   }
+
+  // ================= PASSWORD FIELD =================
 
   Widget buildPasswordField({
     required TextEditingController controller,
@@ -326,7 +355,7 @@ class _ResetPasswordScreenState
           size: 17,
         ),
         suffixIcon: IconButton(
-          onPressed: onToggle,
+          onPressed: isLoading ? null : onToggle,
           icon: Icon(
             obscure
                 ? Icons.visibility_off_outlined

@@ -1,4 +1,5 @@
 import '../../data/models/login_response_model.dart';
+import '../../data/models/reset_code_response_model.dart';
 
 abstract class AuthRepository {
   Future<LoginResponseModel> login({
@@ -18,6 +19,11 @@ abstract class AuthRepository {
 
   Future<dynamic> forgotPassword({
     required String email,
+  });
+
+  Future<ResetCodeResponseModel> verifyResetCode({
+    required String email,
+    required String code,
   });
 
   Future<dynamic> resetPassword({

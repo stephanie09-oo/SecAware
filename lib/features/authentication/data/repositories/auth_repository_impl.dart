@@ -2,6 +2,7 @@ import '../../../../core/ databases/api/api_consumer.dart';
 import '../../../../core/ databases/api/end_points.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../models/login_response_model.dart';
+import '../models/reset_code_response_model.dart';
 
 
 class AuthRepositoryImpl implements AuthRepository {
@@ -58,6 +59,24 @@ class AuthRepositoryImpl implements AuthRepository {
     return await api.post(
       EndPoints.forgotPassword,
       data: {'email': email},
+    );
+  }
+
+  @override
+  Future<ResetCodeResponseModel> verifyResetCode({
+    required String email,
+    required String code,
+  }) async {
+    final response = await api.post(
+      EndPoints.verifyResetCode,
+      data: {
+        'email': email,
+        'code': code,
+      },
+    );
+
+    return ResetCodeResponseModel.fromJson(
+      Map<String, dynamic>.from(response as Map),
     );
   }
 
